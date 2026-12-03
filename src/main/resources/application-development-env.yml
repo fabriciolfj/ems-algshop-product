@@ -3,6 +3,12 @@ spring:
     type: redis
   mongodb:
     uri: mongodb://localhost:27017,localhost:27018,localhost:27019/product_catalog?replicaSet=rs0
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://algashop-authorization-server:8081
+          #jwk-set-uri: http://127.0.0.1:8081/oauth2/jwks
   data:
     redis:
       host: localhost
