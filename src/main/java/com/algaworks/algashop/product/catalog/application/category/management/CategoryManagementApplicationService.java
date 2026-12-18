@@ -20,7 +20,7 @@ public class CategoryManagementApplicationService {
     private final CategoryRepository categoryRepository;
     private final ApplicationMessagePublisher applicationMessagePublisher;
 
-    @CacheEvict(value = "algashop:algashop:categories-filter:v1", key = "default")
+    @CacheEvict(value = "algashop:categories-filter:v1", key = "'default'")
     public UUID create(@Valid CategoryInput input) {
         Category category = new Category(input.getName(), input.getEnabled());
         categoryRepository.save(category);
@@ -29,8 +29,8 @@ public class CategoryManagementApplicationService {
 
     @Caching(
             evict = {
-                    @CacheEvict(value = "algashop:algashop:categories-filter:v1", key = "default"),
-                    @CacheEvict(value = "algashop:algashop:categories:v1", key = "#categoryId")
+                    @CacheEvict(value = "algashop:categories-filter:v1", key = "'default'"),
+                    @CacheEvict(value = "algashop:categories:v1", key = "#categoryId")
             }
             )
     public void update(UUID categoryId, CategoryInput input) {

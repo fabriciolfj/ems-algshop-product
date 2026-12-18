@@ -6,6 +6,9 @@ import com.algaworks.algashop.product.catalog.application.category.management.Ca
 import com.algaworks.algashop.product.catalog.application.category.query.CategoryDetailOutput;
 import com.algaworks.algashop.product.catalog.application.category.query.CategoryFilter;
 import com.algaworks.algashop.product.catalog.application.category.query.CategoryQueryService;
+import com.algaworks.algashop.product.catalog.infrastructure.security.SecurityAnnotations;
+import com.algaworks.algashop.product.catalog.infrastructure.security.SecurityAnnotations.CanReadCategory;
+import com.algaworks.algashop.product.catalog.infrastructure.security.SecurityAnnotations.CanWriteCategory;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
@@ -27,6 +30,7 @@ public class CategoryController {
     private final CategoryManagementApplicationService categoryManagementApplicationService;
 
     @GetMapping
+    @CanReadCategory
     public ResponseEntity<PageModel<CategoryDetailOutput>> filter(CategoryFilter filter, final WebRequest request) {
         if (!filter.isCacheable()) {
             final PageModel<CategoryDetailOutput> pages = categoryQueryService.filter(filter);
@@ -49,12 +53,14 @@ public class CategoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @CanWriteCategory
     public CategoryDetailOutput create(@RequestBody @Valid CategoryInput input) {
         UUID categoryId = categoryManagementApplicationService.create(input);
         return categoryQueryService.findById(categoryId);
     }
 
     @GetMapping("/{categoryId}")
+    @CanReadCategory
     public ResponseEntity<CategoryDetailOutput> findById(@PathVariable UUID categoryId) {
         final CategoryDetailOutput category = categoryQueryService.findById(categoryId);
         return ResponseEntity.ok()
@@ -65,6 +71,7 @@ public class CategoryController {
     }
 
     @PutMapping("/{categoryId}")
+    @CanWriteCategory
     public CategoryDetailOutput update(
             @PathVariable UUID categoryId,
             @RequestBody @Valid CategoryInput input) {
@@ -73,6 +80,7 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{categoryId}")
+    @CanWriteCategory
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void disable(@PathVariable UUID categoryId) {
         categoryManagementApplicationService.disable(categoryId);
